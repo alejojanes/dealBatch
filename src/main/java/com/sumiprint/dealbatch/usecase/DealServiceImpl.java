@@ -85,6 +85,7 @@ public class DealServiceImpl implements DealService {
         String huspotOwner = getHuspotOwner(negocio, vendedor);
 
         String compania = formatCad(negocio.getNombrecliente());
+        log.info("NOMBRE COMPANIA {}",compania);
         String idCompania = getCompanyAsoc(compania);
 
 
@@ -113,12 +114,15 @@ public class DealServiceImpl implements DealService {
         String huspotOwner = "";
         if(Objects.nonNull(vendedor)) {
             identificator = identificatorRepository.findOwner(formatCad(negocio.getNombrevendedor()));
-            huspotOwner = identificator.getId_hubspot();
         }
 
         if(Objects.isNull(identificator) || Objects.isNull(identificator.getId_hubspot())){
             huspotOwner = "1607230109";//Preguntar si se puede colocar un owner por defecto en caso de no existir
+            return huspotOwner;
         }
+
+        huspotOwner = identificator.getId_hubspot();
+
         return huspotOwner;
     }
 
@@ -126,7 +130,7 @@ public class DealServiceImpl implements DealService {
         Identificator identificator = null;
         String huspotCompany = "";
         if(Objects.nonNull(nameCompany)) {
-            identificator = identificatorRepository.findOwner(formatCad(nameCompany));
+            identificator = identificatorRepository.findCompany(formatCad(nameCompany));
             huspotCompany = Objects.nonNull(identificator) ? identificator.getId_hubspot() : null;
         }
 
