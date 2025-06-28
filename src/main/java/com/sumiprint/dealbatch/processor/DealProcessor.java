@@ -51,9 +51,15 @@ public class DealProcessor implements ItemProcessor<Negocio, com.sumiprint.dealb
 			log.info("Response deal {}",res);
 			DealResponse dealResponse = objectMapper.readValue(res, DealResponse.class);
 
-			String lineItemResponse = lineItemService.sendLineItemToHubspot(createInputBatch(dealResponse.getId(),productos));
+			if (productos.size() > 100) log.info("Mas de 100");
+			else log.info("Size: {}", productos.size());
 
-			log.info("Response lineItem {}",lineItemResponse);
+			List<List<Producto>> chunks = splitList(productos, 100);
+
+			for (List<Producto> chunk : chunks) {
+				String lineItemResponse = lineItemService.sendLineItemToHubspot(createInputBatch(dealResponse.getId(), chunk));
+				log.info("Response lineItem {}", lineItemResponse);
+			}
 
 			Gson gson = new Gson();
 			DealResponse response = gson.fromJson(res, DealResponse.class);
@@ -103,4 +109,12 @@ public class DealProcessor implements ItemProcessor<Negocio, com.sumiprint.dealb
 		return lineItemBatch;
 	}
 
+	public static <T> List<List<T>> splitList(List<T> list, int chunkSize) {
+		List<List<T>> result = new ArrayList<>();
+		for (int i = 0; i < list.size(); i += chunkSize) {
+			int end = Math.min(i + chunkSize, list.size());
+			result.add(list.subList(i, end));
+		}
+		return result;
+	}
 }
