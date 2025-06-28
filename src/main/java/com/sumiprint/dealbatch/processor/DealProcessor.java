@@ -42,19 +42,24 @@ public class DealProcessor implements ItemProcessor<Negocio, com.sumiprint.dealb
 	@Override
 	public ControlProcess process(Negocio item) throws Exception {
 		String res = "";
+		List<Producto> products = new ArrayList<>();
 		objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-		List<Producto> productos = lineItemService.getLineItems(item.getTipopedi(),item.getNumpedi());
+		List<Producto> lineItems = lineItemService.getLineItems(item.getTipopedi(),item.getNumpedi());
 
-		if(!productos.isEmpty()) {
+		transformList(lineItems,products);
+
+		lineItems.clear();
+
+		if(!products.isEmpty()) {
 			log.info("Integrando negocio {}", item);
 			res = dealService.sendDealToHubspot(item);
 			log.info("Response deal {}",res);
 			DealResponse dealResponse = objectMapper.readValue(res, DealResponse.class);
 
-			if (productos.size() > 100) log.info("Mas de 100");
-			else log.info("Size: {}", productos.size());
+			if (products.size() > 100) log.info("Mas de 100");
+			else log.info("Size: {}", products.size());
 
-			List<List<Producto>> chunks = splitList(productos, 100);
+			List<List<Producto>> chunks = splitList(products, 100);
 
 			for (List<Producto> chunk : chunks) {
 				String lineItemResponse = lineItemService.sendLineItemToHubspot(createInputBatch(dealResponse.getId(), chunk));
@@ -81,6 +86,20 @@ public class DealProcessor implements ItemProcessor<Negocio, com.sumiprint.dealb
 
 			return controlProcessCursor;
 
+	}
+
+	private List<Producto> transformList(List<Producto> in, List<Producto> out){
+		for(Producto p : in){
+			Producto pr = new Producto();
+			pr.setHs_sku(p.getHs_sku());
+			pr.setName(p.getName());
+			pr.setPrice(p.getPrice());
+			pr.setQuantity(p.getQuantity());
+			pr.setCurrency(p.getCurrency());
+			out.add(pr);
+		}
+
+		return out;
 	}
 
 	private LineItemBatch createInputBatch(String idDeal, List<Producto> productos){
