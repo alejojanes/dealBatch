@@ -132,6 +132,7 @@ public class BatchConfig {
             negocio.setMoneda(resultSet.getString("moneda"));
             negocio.setIdvendedor(resultSet.getString("idvendedor"));
             negocio.setNombrevendedor(resultSet.getString("nombrevendedor"));
+            negocio.setNitcliente(resultSet.getString("nitcliente"));
             negocio.setNombrecliente(resultSet.getString("nombrecliente"));
             negocio.setFechaexp(String.valueOf(resultSet.getDate("fechaexp")));
             negocio.setTipopedi(resultSet.getString("tipopedi"));

@@ -12,6 +12,7 @@ public class Negocio {
     private String moneda;
     private String idvendedor;
     private String nombrevendedor;
+    private String nitcliente;
     private String nombrecliente;
     private String tipopedi;
     private String numpedi;
@@ -80,6 +81,14 @@ public class Negocio {
         this.nombrevendedor = nombrevendedor;
     }
 
+    public String getNitcliente() {
+        return nitcliente;
+    }
+
+    public void setNitcliente(String nitcliente) {
+        this.nitcliente = nitcliente;
+    }
+
     public String getNombrecliente() {
         return nombrecliente;
     }
@@ -115,6 +124,7 @@ public class Negocio {
                 ", moneda='" + moneda + '\'' +
                 ", idvendedor='" + idvendedor + '\'' +
                 ", nombrevendedor='" + nombrevendedor + '\'' +
+                ", nitcliente='" + nitcliente + '\'' +
                 ", nombrecliente='" + nombrecliente + '\'' +
                 ", tipopedi='" + tipopedi + '\'' +
                 ", numpedi='" + numpedi + '\'' +

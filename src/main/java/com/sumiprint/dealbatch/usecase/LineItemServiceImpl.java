@@ -61,7 +61,7 @@ public class LineItemServiceImpl implements LineItemService{
             return response.getBody();
         }catch (HttpClientErrorException h){
             log.info("{}",h.getMessage());
-            traceLogRepository.save(saveTrace("lineitem",lineItemBatch,h.getMessage()));
+            traceLogRepository.save(saveTrace("lineitem-deal",lineItemBatch,h.getMessage()));
         }
         return null;
     }

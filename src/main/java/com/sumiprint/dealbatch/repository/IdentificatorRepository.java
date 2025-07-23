@@ -13,6 +13,6 @@ public interface IdentificatorRepository extends CrudRepository<Identificator, L
     Identificator findOwner(String name);
 
     @Query(value = "select *\n" +
-            "from IDENTIFICATORS i where i.process = 'COMPANIES' and UPPER(id) like ?1",nativeQuery = true)
+            "from IDENTIFICATORS i where i.process = 'COMPANIES' and id = ?1",nativeQuery = true)
     Identificator findCompany(String name);
 }

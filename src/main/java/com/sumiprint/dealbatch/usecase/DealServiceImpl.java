@@ -84,10 +84,7 @@ public class DealServiceImpl implements DealService {
         String vendedor = formatCad(negocio.getNombrevendedor());
         String huspotOwner = getHuspotOwner(negocio, vendedor);
 
-        String compania = formatCad(negocio.getNombrecliente());
-        log.info("NOMBRE COMPANIA {}",compania);
-        String idCompania = getCompanyAsoc(compania);
-
+        String idCompania = getCompanyAsoc(negocio.getNitcliente());
 
         Deal deal = invoiceMapper.fromFactura(negocio);
         deal.setPipeline(PIPELINE);
@@ -130,7 +127,7 @@ public class DealServiceImpl implements DealService {
         Identificator identificator = null;
         String huspotCompany = "";
         if(Objects.nonNull(nameCompany)) {
-            identificator = identificatorRepository.findCompany(formatCad(nameCompany));
+            identificator = identificatorRepository.findCompany(nameCompany);
             huspotCompany = Objects.nonNull(identificator) ? identificator.getId_hubspot() : null;
         }
 

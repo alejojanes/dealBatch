@@ -11,7 +11,7 @@ public class Producto {
     @Id
     private String hs_sku;
     private String name;
-    private int quantity;
+    private double quantity;
     private BigDecimal price;
     private String currency;
 
@@ -31,11 +31,11 @@ public class Producto {
         this.name = name;
     }
 
-    public int getQuantity() {
+    public double getQuantity() {
         return quantity;
     }
 
-    public void setQuantity(int quantity) {
+    public void setQuantity(double quantity) {
         this.quantity = quantity;
     }
 
