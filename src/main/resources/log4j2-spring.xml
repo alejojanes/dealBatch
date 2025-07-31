@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Configuration>
+
+    <Properties>
+        <Property name="log.application.name">${spring:log.application.name}</Property>
+        <Property name="log.application.level">${spring:log.application.level}</Property>
+        <Property name="pattern.layout">${spring:spring.logging.pattern.layout}</Property>
+    </Properties>
+
+    <Appenders>
+        <Console name="Console" target="SYSTEM_OUT">
+            <PatternLayout pattern="${pattern.layout}"/>
+        </Console>
+    </Appenders>
+
+    <Loggers>
+        <Root level="${log.application.level}">
+            <AppenderRef ref="Console"/>
+        </Root>
+    </Loggers>
+
+</Configuration>
