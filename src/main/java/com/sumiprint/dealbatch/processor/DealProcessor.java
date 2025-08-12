@@ -51,34 +51,39 @@ public class DealProcessor implements ItemProcessor<Negocio, com.sumiprint.dealb
 		lineItems.clear();
 
 		if(!products.isEmpty()) {
-			log.info("Integrando negocio {}", item);
-			res = dealService.sendDealToHubspot(item);
-			log.info("Response deal {}",res);
-			DealResponse dealResponse = objectMapper.readValue(res, DealResponse.class);
 
-			if (products.size() > 100) log.info("Mas de 100");
-			else log.info("Size: {}", products.size());
+            Identificator iden = identificatorService.findRecord(item.getNombrenegocio());
 
-			List<List<Producto>> chunks = splitList(products, 100);
+            if(Objects.isNull(iden.getId_hubspot())) {
 
-			for (List<Producto> chunk : chunks) {
-				String lineItemResponse = lineItemService.sendLineItemToHubspot(createInputBatch(dealResponse.getId(), chunk));
-				log.info("Response lineItem {}", lineItemResponse);
-			}
+                log.info("Integrando negocio {}", item);
+                res = dealService.sendDealToHubspot(item);
+                log.info("Response deal {}", res);
+                DealResponse dealResponse = objectMapper.readValue(res, DealResponse.class);
 
-			Gson gson = new Gson();
-			DealResponse response = gson.fromJson(res, DealResponse.class);
+                if (products.size() > 100) log.info("Mas de 100");
+                else log.info("Size: {}", products.size());
 
-			if (Objects.nonNull(response) && Objects.nonNull(response.getProperties().getConsecutivo())) {
-				Identificator identificator = new Identificator();
-				identificator.setId(item.getNombrenegocio());
-				identificator.setIdHubspot(response.getId());
-				identificator.setProcess(PROCESS);
-				identificatorService.save(identificator);
-			}
+                List<List<Producto>> chunks = splitList(products, 100);
+
+                for (List<Producto> chunk : chunks) {
+                    String lineItemResponse = lineItemService.sendLineItemToHubspot(createInputBatch(dealResponse.getId(), chunk));
+                    log.info("Response lineItem {}", lineItemResponse);
+                }
+
+                Gson gson = new Gson();
+                DealResponse response = gson.fromJson(res, DealResponse.class);
+
+                if (Objects.nonNull(response) && Objects.nonNull(response.getProperties().getConsecutivo())) {
+                    Identificator identificator = new Identificator();
+                    identificator.setId(item.getNombrenegocio());
+                    identificator.setIdHubspot(response.getId());
+                    identificator.setProcess(PROCESS);
+                    identificatorService.save(identificator);
+                }
+            }
 		}
 
-			log.info("Resultado integracion {}", res);
 			ControlProcess controlProcessCursor = new ControlProcess();
 			controlProcessCursor.setProcess(PROCESS);
 			controlProcessCursor.setLastId(item.getId());

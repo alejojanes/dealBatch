@@ -15,4 +15,7 @@ public interface IdentificatorRepository extends CrudRepository<Identificator, L
     @Query(value = "select *\n" +
             "from IDENTIFICATORS i where i.process = 'COMPANIES' and id = ?1",nativeQuery = true)
     Identificator findCompany(String name);
+
+    @Query(value = "select * from identificators where process = 'DEALS' and id = ?1", nativeQuery = true)
+    Identificator findRecord(String id);
 }

@@ -156,7 +156,6 @@ public class BatchConfig {
 
                 globalItemMap.compute("globalItem", (key, currentValue) -> {
                     if (currentValue == null || item.getId() > currentValue.getId()) {
-                        log.info("Updating globalItem with new item: {}", item);
                         return item;
                     }
                     return currentValue;
