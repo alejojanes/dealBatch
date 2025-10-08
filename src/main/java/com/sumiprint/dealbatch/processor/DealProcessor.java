@@ -21,124 +21,128 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public class DealProcessor implements ItemProcessor<Negocio, com.sumiprint.dealbatch.model.ControlProcess>{
+public class DealProcessor implements ItemProcessor<Negocio, com.sumiprint.dealbatch.model.ControlProcess> {
 
-	private static final Logger log = LoggerFactory.getLogger(DealProcessor.class);
-	private static final String PROCESS = "DEALS";
+    private static final Logger log = LoggerFactory.getLogger(DealProcessor.class);
+    private static final String PROCESS = "DEALS";
 
-	@Autowired
-	private DealService dealService;
-	@Autowired
-	private LineItemService lineItemService;
-	@Autowired
-	private IdentificatorService identificatorService;
+    @Autowired
+    private DealService dealService;
+    @Autowired
+    private LineItemService lineItemService;
+    @Autowired
+    private IdentificatorService identificatorService;
 
-	private static final String CATEGORIES = "HUBSPOT_DEFINED";
+    private static final String CATEGORIES = "HUBSPOT_DEFINED";
 
-	private static final int LINEITEMTODEAL = 20;
+    private static final int LINEITEMTODEAL = 20;
 
-	ObjectMapper objectMapper = new ObjectMapper();
+    ObjectMapper objectMapper = new ObjectMapper();
 
-	@Override
-	public ControlProcess process(Negocio item) throws Exception {
-		String res = "";
-		List<Producto> products = new ArrayList<>();
-		objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-		List<Producto> lineItems = lineItemService.getLineItems(item.getTipopedi(),item.getNumpedi());
+    @Override
+    public ControlProcess process(Negocio item) throws Exception {
+        String res = "";
+        List<Producto> products = new ArrayList<>();
+        objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        List<Producto> lineItems = lineItemService.getLineItems(item.getTipopedi(), item.getNumpedi());
 
-		transformList(lineItems,products);
+        transformList(lineItems, products);
 
-		lineItems.clear();
+        lineItems.clear();
 
-		if(!products.isEmpty()) {
+        if (!products.isEmpty()) {
 
             Identificator iden = identificatorService.findRecord(item.getNombrenegocio());
 
-            if(Objects.isNull(iden.getId_hubspot())) {
+            if (Objects.isNull(iden) || Objects.isNull(iden.getId_hubspot())) {
 
                 log.info("Integrando negocio {}", item);
                 res = dealService.sendDealToHubspot(item);
                 log.info("Response deal {}", res);
-                DealResponse dealResponse = objectMapper.readValue(res, DealResponse.class);
 
-                if (products.size() > 100) log.info("Mas de 100");
-                else log.info("Size: {}", products.size());
+                if (Objects.nonNull(res)) {
 
-                List<List<Producto>> chunks = splitList(products, 100);
+                    DealResponse dealResponse = objectMapper.readValue(res, DealResponse.class);
 
-                for (List<Producto> chunk : chunks) {
-                    String lineItemResponse = lineItemService.sendLineItemToHubspot(createInputBatch(dealResponse.getId(), chunk));
-                    log.info("Response lineItem {}", lineItemResponse);
-                }
+                    if (products.size() > 100) log.info("Mas de 100");
+                    else log.info("Size: {}", products.size());
 
-                Gson gson = new Gson();
-                DealResponse response = gson.fromJson(res, DealResponse.class);
+                    List<List<Producto>> chunks = splitList(products, 100);
 
-                if (Objects.nonNull(response) && Objects.nonNull(response.getProperties().getConsecutivo())) {
-                    Identificator identificator = new Identificator();
-                    identificator.setId(item.getNombrenegocio());
-                    identificator.setIdHubspot(response.getId());
-                    identificator.setProcess(PROCESS);
-                    identificatorService.save(identificator);
+                    for (List<Producto> chunk : chunks) {
+                        String lineItemResponse = lineItemService.sendLineItemToHubspot(createInputBatch(dealResponse.getId(), chunk));
+                        log.info("Response lineItem {}", lineItemResponse);
+                    }
+
+                    Gson gson = new Gson();
+                    DealResponse response = gson.fromJson(res, DealResponse.class);
+
+                    if (Objects.nonNull(response) && Objects.nonNull(response.getProperties().getConsecutivo())) {
+                        Identificator identificator = new Identificator();
+                        identificator.setId(item.getNombrenegocio());
+                        identificator.setIdHubspot(response.getId());
+                        identificator.setProcess(PROCESS);
+                        identificatorService.save(identificator);
+                    }
                 }
             }
-		}
+        }
 
-			ControlProcess controlProcessCursor = new ControlProcess();
-			controlProcessCursor.setProcess(PROCESS);
-			controlProcessCursor.setLastId(item.getId());
-			controlProcessCursor.setLastDate(LocalDateTime.now());
+        ControlProcess controlProcessCursor = new ControlProcess();
+        controlProcessCursor.setProcess(PROCESS);
+        controlProcessCursor.setLastId(item.getId());
+        controlProcessCursor.setLastDate(LocalDateTime.now());
 
-			return controlProcessCursor;
+        return controlProcessCursor;
+    }
 
-	}
 
-	private List<Producto> transformList(List<Producto> in, List<Producto> out){
-		for(Producto p : in){
-			Producto pr = new Producto();
-			pr.setHs_sku(p.getHs_sku());
-			pr.setName(p.getName());
-			pr.setPrice(p.getPrice());
-			pr.setQuantity(p.getQuantity());
-			pr.setCurrency(p.getCurrency());
-			out.add(pr);
-		}
+private List<Producto> transformList(List<Producto> in, List<Producto> out) {
+    for (Producto p : in) {
+        Producto pr = new Producto();
+        pr.setHs_sku(p.getHs_sku());
+        pr.setName(p.getName());
+        pr.setPrice(p.getPrice());
+        pr.setQuantity(p.getQuantity());
+        pr.setCurrency(p.getCurrency());
+        out.add(pr);
+    }
 
-		return out;
-	}
+    return out;
+}
 
-	private LineItemBatch createInputBatch(String idDeal, List<Producto> productos){
-		List<DataLineItem> inputs = new ArrayList<>();
+private LineItemBatch createInputBatch(String idDeal, List<Producto> productos) {
+    List<DataLineItem> inputs = new ArrayList<>();
 
-		for(Producto p : productos) {
-			DataLineItem dataLineItem = new DataLineItem();
-			dataLineItem.setProperties(p);
+    for (Producto p : productos) {
+        DataLineItem dataLineItem = new DataLineItem();
+        dataLineItem.setProperties(p);
 
-			TypeAss typeAss = new TypeAss();
-			typeAss.setAssociationCategory(CATEGORIES);
-			typeAss.setAssociationTypeId(LINEITEMTODEAL);
-			ForeignRel foreignRel = new ForeignRel();
-			foreignRel.setId(idDeal);
-			Association association = new Association();
-			association.setTypes(List.of(typeAss));
-			association.setTo(foreignRel);
-			dataLineItem.setAssociations(List.of(association));
+        TypeAss typeAss = new TypeAss();
+        typeAss.setAssociationCategory(CATEGORIES);
+        typeAss.setAssociationTypeId(LINEITEMTODEAL);
+        ForeignRel foreignRel = new ForeignRel();
+        foreignRel.setId(idDeal);
+        Association association = new Association();
+        association.setTypes(List.of(typeAss));
+        association.setTo(foreignRel);
+        dataLineItem.setAssociations(List.of(association));
 
-			inputs.add(dataLineItem);
-		}
+        inputs.add(dataLineItem);
+    }
 
-		LineItemBatch lineItemBatch = new LineItemBatch();
-		lineItemBatch.setInputs(inputs);
+    LineItemBatch lineItemBatch = new LineItemBatch();
+    lineItemBatch.setInputs(inputs);
 
-		return lineItemBatch;
-	}
+    return lineItemBatch;
+}
 
-	public static <T> List<List<T>> splitList(List<T> list, int chunkSize) {
-		List<List<T>> result = new ArrayList<>();
-		for (int i = 0; i < list.size(); i += chunkSize) {
-			int end = Math.min(i + chunkSize, list.size());
-			result.add(list.subList(i, end));
-		}
-		return result;
-	}
+public static <T> List<List<T>> splitList(List<T> list, int chunkSize) {
+    List<List<T>> result = new ArrayList<>();
+    for (int i = 0; i < list.size(); i += chunkSize) {
+        int end = Math.min(i + chunkSize, list.size());
+        result.add(list.subList(i, end));
+    }
+    return result;
+}
 }

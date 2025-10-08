@@ -224,7 +224,6 @@ public class BatchConfig {
                         try {
                             Negocio latestItem = globalItemMap.get("globalItem");
                             if (latestItem != null && latestItem.getId() != null) {
-                                log.info("Datos {}-{}/{}/{}",queryEventCursorUpdate,LocalDateTime.now(),latestItem.getId(),PROCESS);
                                 int rowsAffected = controlProcessRepository.updateControl(LocalDateTime.now(),latestItem.getId(),PROCESS);
 
                                 log.info("Se actualiza cursor en BD con cursor_id: {} last_date: {} filas {}",

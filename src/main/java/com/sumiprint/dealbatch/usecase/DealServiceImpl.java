@@ -75,7 +75,9 @@ public class DealServiceImpl implements DealService {
             return response.getBody();
         }catch (HttpClientErrorException h){
             log.info("{}",h.getMessage());
-            traceLogRepository.save(saveTrace("deal",data,h.getMessage()));
+            TraceLog traceLog = saveTrace("deal",data,h.getMessage());
+            log.info("Salvando traza de error {}",traceLog);
+            traceLogRepository.save(traceLog);
         }
         return null;
     }
