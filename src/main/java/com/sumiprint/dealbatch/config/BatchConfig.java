@@ -137,6 +137,7 @@ public class BatchConfig {
             negocio.setFechaexp(String.valueOf(resultSet.getDate("fechaexp")));
             negocio.setTipopedi(resultSet.getString("tipopedi"));
             negocio.setNumpedi(resultSet.getString("numpedi"));
+            negocio.setFechacreacion(resultSet.getString("fechacreacion"));
             return negocio;
         });
 
@@ -155,7 +156,7 @@ public class BatchConfig {
             public ControlProcess process(Negocio item) throws Exception{
 
                 globalItemMap.compute("globalItem", (key, currentValue) -> {
-                    if (currentValue == null || item.getId() > currentValue.getId()) {
+                    if (currentValue == null || !item.getFechacreacion().equals(currentValue.getFechacreacion())) {
                         return item;
                     }
                     return currentValue;
@@ -223,11 +224,11 @@ public class BatchConfig {
                         log.info("El after");
                         try {
                             Negocio latestItem = globalItemMap.get("globalItem");
-                            if (latestItem != null && latestItem.getId() != null) {
-                                int rowsAffected = controlProcessRepository.updateControl(LocalDateTime.now(),latestItem.getId(),PROCESS);
+                            if (latestItem != null && latestItem.getFechacreacion() != null) {
+                                int rowsAffected = controlProcessRepository.updateControl(LocalDateTime.now(),latestItem.getFechacreacion(),PROCESS);
 
                                 log.info("Se actualiza cursor en BD con cursor_id: {} last_date: {} filas {}",
-                                        latestItem.getId(),
+                                        latestItem.getFechacreacion(),
                                         LocalDateTime.now(),rowsAffected);
                             }
                             globalItemMap.clear();

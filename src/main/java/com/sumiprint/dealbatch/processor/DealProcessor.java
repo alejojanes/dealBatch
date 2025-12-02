@@ -88,9 +88,10 @@ public class DealProcessor implements ItemProcessor<Negocio, com.sumiprint.dealb
             }
         }
 
+        log.info("Item procesado {}",item);
         ControlProcess controlProcessCursor = new ControlProcess();
         controlProcessCursor.setProcess(PROCESS);
-        controlProcessCursor.setLastId(item.getId());
+        controlProcessCursor.setLastId(item.getFechacreacion());
         controlProcessCursor.setLastDate(LocalDateTime.now());
 
         return controlProcessCursor;

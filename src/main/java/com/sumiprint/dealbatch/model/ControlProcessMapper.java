@@ -11,7 +11,7 @@ public class ControlProcessMapper implements RowMapper<ControlProcess>{
 	@Override
 	public ControlProcess mapRow(ResultSet rs, int rowNum) throws SQLException {
 		ControlProcess eventCursor = new ControlProcess();
-		eventCursor.setLastId(rs.getLong("lastId"));
+		eventCursor.setLastId(rs.getString("lastId"));
 		eventCursor.setProcess(rs.getString("process"));
 		eventCursor.setLastDate(rs.getDate("lastDate").toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime());
 		return eventCursor;

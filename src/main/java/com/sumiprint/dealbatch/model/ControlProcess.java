@@ -13,16 +13,16 @@ import java.time.LocalDateTime;
 @Entity
 public class ControlProcess implements Serializable {
 
-    private Long lastId;
+    private String lastId;
     @Id
     private String process;
     private LocalDateTime lastDate;
 
-    public Long getLastId() {
+    public String getLastId() {
         return lastId;
     }
 
-    public void setLastId(Long lastId) {
+    public void setLastId(String lastId) {
         this.lastId = lastId;
     }
 

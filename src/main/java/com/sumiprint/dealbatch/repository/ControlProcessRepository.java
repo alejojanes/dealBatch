@@ -15,6 +15,6 @@ public interface ControlProcessRepository extends JpaRepository<ControlProcess, 
     @Transactional
     @Modifying
     @Query(value="UPDATE CONTROL_PROCESS SET LASTDATE = ?1, LASTID = ?2 WHERE PROCESS = ?3",nativeQuery = true)
-    int updateControl(LocalDateTime lastDate, Long contactId, String process);
+    int updateControl(LocalDateTime lastDate, String lastId, String process);
 
 }
