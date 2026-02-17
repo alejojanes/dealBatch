@@ -17,6 +17,7 @@ public class Negocio {
     private String tipopedi;
     private String numpedi;
     private String fechacreacion;
+    private String propietario;
 
     public Long getId() {
         return id;
@@ -122,6 +123,14 @@ public class Negocio {
         this.fechacreacion = fechacreacion;
     }
 
+    public String getPropietario() {
+        return propietario;
+    }
+
+    public void setPropietario(String propietario) {
+        this.propietario = propietario;
+    }
+
     @Override
     public String toString() {
         return "{" +
@@ -138,6 +147,7 @@ public class Negocio {
                 ", tipopedi='" + tipopedi + '\'' +
                 ", numpedi='" + numpedi + '\'' +
                 ", fechacreacion='" + fechacreacion + '\'' +
+                ", propietario='" + propietario + '\'' +
                 '}';
     }
 }

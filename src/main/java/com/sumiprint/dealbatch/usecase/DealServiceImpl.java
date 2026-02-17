@@ -84,7 +84,6 @@ public class DealServiceImpl implements DealService {
 
     private Data transform(Negocio negocio){
         String vendedor = formatCad(negocio.getNombrevendedor());
-        String huspotOwner = getHuspotOwner(negocio, vendedor);
 
         String idCompania = getCompanyAsoc(negocio.getNitcliente());
 
@@ -93,7 +92,6 @@ public class DealServiceImpl implements DealService {
         deal.setDealstage(STAGE);
         deal.setUmp("UN");
         deal.setDeal_currency_code("COP");
-        deal.setHubspot_owner_id(huspotOwner);
         TypeAss typeAss = new TypeAss();
         typeAss.setAssociationCategory(CATEGORIES);
         typeAss.setAssociationTypeId(DEALTOCOMPANY);

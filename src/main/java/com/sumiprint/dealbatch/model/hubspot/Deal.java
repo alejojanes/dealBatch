@@ -13,7 +13,7 @@ public class Deal {
     private int cantidad_despachada_a_cliente; //moneda
     private LocalDate closedate;//fechaexp
     private String deal_currency_code;
-    private String hubspot_owner_id;
+    private String propietario_sofsin;
     private String pipeline;
     private String dealstage;//etapa
 
@@ -81,12 +81,12 @@ public class Deal {
         this.deal_currency_code = deal_currency_code;
     }
 
-    public String getHubspot_owner_id() {
-        return hubspot_owner_id;
+    public String getPropietario_sofsin() {
+        return propietario_sofsin;
     }
 
-    public void setHubspot_owner_id(String hubspot_owner_id) {
-        this.hubspot_owner_id = hubspot_owner_id;
+    public void setPropietario_sofsin(String propietario_sofsin) {
+        this.propietario_sofsin = propietario_sofsin;
     }
 
     public String getPipeline() {
@@ -116,7 +116,7 @@ public class Deal {
                 ", \"cantidad_despachada_a_cliente\":\"" + cantidad_despachada_a_cliente + "\"" +
                 ", \"closedate\":\"" + closedate + "\"" +
                 ", \"deal_currency_code\":\"" + deal_currency_code + "\"" +
-                ", \"hubspot_owner_id\":\"" + hubspot_owner_id + "\"" +
+                ", \"propietario_sofsin\":\"" + propietario_sofsin + "\"" +
                 ", \"pipeline\":\"" + pipeline + "\"" +
                 ", \"dealstage\":\"" + dealstage + "\"" +
                 '}';

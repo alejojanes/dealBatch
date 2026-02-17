@@ -138,6 +138,7 @@ public class BatchConfig {
             negocio.setTipopedi(resultSet.getString("tipopedi"));
             negocio.setNumpedi(resultSet.getString("numpedi"));
             negocio.setFechacreacion(resultSet.getString("fechacreacion"));
+            negocio.setPropietario(resultSet.getString("propietario"));
             return negocio;
         });
 

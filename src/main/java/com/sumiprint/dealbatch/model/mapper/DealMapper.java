@@ -13,6 +13,7 @@ public interface DealMapper {
     @Mapping(source = "nombrenegocio", target = "dealname")
     @Mapping(source = "precio", target = "amount")
     @Mapping(source = "fechaexp", target = "closedate")
+    @Mapping(source = "propietario", target = "propietario_sofsin")
     Deal fromFactura(Negocio factura);
 
 }
